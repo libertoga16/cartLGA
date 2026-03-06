@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_payment_provider_form_inherit_discount" model="ir.ui.view">
+        <field name="name">payment.provider.form.inherit.discount</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Discounts" name="payment_discount">
+                    <group>
+                        <group name="payment_discount_settings">
+                            <field name="discount_product_id"/>
+                            <field name="discount_type"/>
+                            <field name="discount_fixed" invisible="discount_type != 'fixed'"/>
+                            <field name="discount_percentage" invisible="discount_type != 'percentage'"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

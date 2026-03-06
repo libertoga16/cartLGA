@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cartlga_loyalty_points_manager,cartlga.loyalty.points.manager,model_cartlga_loyalty_points,sales_team.group_sale_manager,1,1,1,1
+access_cartlga_loyalty_points_user,cartlga.loyalty.points.user,model_cartlga_loyalty_points,sales_team.group_sale_salesman,1,0,0,0

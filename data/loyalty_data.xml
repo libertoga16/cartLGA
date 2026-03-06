@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        BUG FIX #6: noupdate="1" es OBLIGATORIO para datos maestros de módulo.
+        Sin él, cada `odoo -u cartLGA` resetea el producto a sus valores por
+        defecto, borrando cualquier personalización hecha en producción y
+        rompiendo todas las líneas de carrito que referencien este producto.
+    -->
+    <data noupdate="1">
+        <!-- Producto técnico para aplicar el descuento de Puntos de Fidelidad -->
+        <record id="product_loyalty_discount" model="product.product">
+            <field name="name">Points Discount</field>
+            <field name="type">service</field>
+            <field name="list_price">0.0</field>
+            <field name="standard_price">0.0</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+    </data>
+</odoo>

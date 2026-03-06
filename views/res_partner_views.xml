@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================ -->
+    <!-- res.partner form: Add Loyalty Points tab                     -->
+    <!-- ============================================================ -->
+    <record id="view_partner_form_inherit_loyalty_points" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.loyalty.points</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Loyalty Points" name="loyalty_points">
+                    <group>
+                        <group>
+                            <field name="loyalty_points_balance" widget="integer"/>
+                        </group>
+                    </group>
+                    <field name="loyalty_points_ids">
+                        <list string="Points History" editable="bottom">
+                            <field name="date"/>
+                            <field name="order_id" optional="show"/>
+                            <field name="description"/>
+                            <field name="points" decoration-success="points > 0" decoration-danger="points &lt; 0"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

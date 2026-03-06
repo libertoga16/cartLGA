@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ -->
+    <!-- Vista LIST de transacciones de puntos                        -->
+    <!-- ============================================================ -->
+    <record id="cartlga_loyalty_points_view_tree" model="ir.ui.view">
+        <field name="name">cartlga.loyalty.points.list</field>
+        <field name="model">cartlga.loyalty.points</field>
+        <field name="arch" type="xml">
+            <list string="Loyalty Points Transactions"
+                  decoration-muted="state == 'cancelled'">
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="order_id" optional="show"/>
+                <field name="transaction_type" widget="badge"
+                       decoration-success="transaction_type == 'earn'"
+                       decoration-warning="transaction_type == 'redeem'"
+                       decoration-info="transaction_type == 'manual'"/>
+                <field name="description"/>
+                <field name="points" sum="Total Points"/>
+                <field name="state" widget="badge"
+                       decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- BUG FIX #8: Vista FORM para ver/editar una transacción       -->
+    <!-- Sin esta vista, al hacer clic en un registro desde la lista  -->
+    <!-- Odoo lanza un error porque no encuentra la vista form.       -->
+    <!-- ============================================================ -->
+    <record id="cartlga_loyalty_points_view_form" model="ir.ui.view">
+        <field name="name">cartlga.loyalty.points.form</field>
+        <field name="model">cartlga.loyalty.points</field>
+        <field name="arch" type="xml">
+            <form string="Loyalty Points Transaction">
+                <header>
+                    <button name="action_cancel"
+                            string="Cancel Transaction"
+                            type="object"
+                            class="btn-danger"
+                            invisible="state == 'cancelled'"
+                            confirm="This will invalidate the transaction and affect the customer's balance. Continue?"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="valid,cancelled"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="order_id"/>
+                            <field name="transaction_type"/>
+                            <field name="points"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- BUG FIX #7: Acción de ventana y entrada de menú             -->
+    <!-- Sin esto, la vista list/form es inaccessible desde el        -->
+    <!-- backend: no hay ningún menú que lleve a este modelo.         -->
+    <!-- ============================================================ -->
+    <record id="action_cartlga_loyalty_points" model="ir.actions.act_window">
+        <field name="name">Loyalty Points</field>
+        <field name="res_model">cartlga.loyalty.points</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No loyalty point transactions yet.
+            </p>
+            <p>
+                Points are automatically earned when a customer confirms an order
+                and deducted when loyalty points are redeemed as payment.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menú principal de Puntos de Fidelidad bajo el menú de Ventas -->
+    <menuitem id="menu_cartlga_loyalty_root"
+              name="Loyalty Points"
+              parent="sale.sale_menu_root"
+              sequence="25"/>
+
+    <menuitem id="menu_cartlga_loyalty_transactions"
+              name="Transactions"
+              parent="menu_cartlga_loyalty_root"
+              action="action_cartlga_loyalty_points"
+              sequence="10"/>
+
+</odoo>

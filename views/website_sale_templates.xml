@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================ -->
+    <!-- Inject Discounts into Checkout Totals Block                  -->
+    <!-- BUG FIX #4: El xpath original usaba                          -->
+    <!--   //tr[contains(@class,'oe_import_subtotal') or position()=1]-->
+    <!-- que en Odoo 17+ no existe y lanzaba error silencioso.        -->
+    <!-- Ahora anclamos ANTES de la fila "o_order_total" que SIEMPRE  -->
+    <!-- existe, siguiendo el mismo patrón que website_sale usa para  -->
+    <!-- los descuentos de método de entrega.                         -->
+    <!-- ============================================================ -->
+    <template id="total_inherit_discounts" inherit_id="website_sale.total">
+        <xpath expr="//tr[@name='o_order_total']" position="before">
+
+            <!-- Fila de descuento por método de pago: oculta cuando no hay descuento activo -->
+            <tr id="order_payment_discount"
+                t-att-style="not website_sale_order.payment_discount_amount and 'display: none;' or ''">
+                <td class="text-end border-0 text-muted" title="Payment Method Discount">
+                    <span>Payment Discount</span>
+                </td>
+                <td class="text-end border-0 text-muted">
+                    <span t-field="website_sale_order.payment_discount_amount"
+                          class="monetary_field"
+                          style="white-space: nowrap;"
+                          t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/>
+                </td>
+            </tr>
+
+            <!-- Fila de descuento por puntos de fidelidad: visible solo cuando está aplicado -->
+            <tr id="order_loyalty_discount"
+                t-if="website_sale_order.loyalty_discount_amount &lt; 0">
+                <td class="text-end border-0 text-muted" title="Loyalty Points Discount">
+                    <span>Points Discount</span>
+                </td>
+                <td class="text-end border-0 text-muted">
+                    <span t-field="website_sale_order.loyalty_discount_amount"
+                          class="monetary_field"
+                          style="white-space: nowrap;"
+                          t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/>
+                </td>
+            </tr>
+
+        </xpath>
+    </template>
+
+    <!-- ============================================================ -->
+    <!-- Loyalty Points Reward Card — Order Summary Sidebar           -->
+    <!-- Inyectado después de la tabla de totales dentro de           -->
+    <!-- website_sale.total. Replica el diseño nativo de Odoo para   -->
+    <!-- gift cards y recompensas.                                    -->
+    <!-- ============================================================ -->
+    <template id="payment_inherit_loyalty" inherit_id="website_sale.total">
+        <xpath expr="//table" position="after">
+
+            <!-- Solo renderizar para usuarios autenticados con saldo o descuento activo -->
+            <t t-if="not request.env.user._is_public()">
+                <t t-set="partner_balance"
+                   t-value="request.env.user.partner_id.loyalty_points_balance"/>
+                <t t-set="order_total"
+                   t-value="website_sale_order.amount_total if website_sale_order else 0"/>
+                <t t-set="applicable_pts"
+                   t-value="min(partner_balance, int(order_total))"/>
+
+                <t t-if="partner_balance &gt; 0 or website_sale_order.paid_with_points">
+                    <div class="o_loyalty_reward_card mt-3 p-3 rounded-3 d-flex align-items-start gap-3"
+                         style="background-color: #e8f5e9; border: 1px solid #a5d6a7;">
+
+                        <!-- Columna icono -->
+                        <div class="flex-shrink-0 pt-1">
+                            <i class="fa fa-star fa-lg" style="color: #2e7d32;"/>
+                        </div>
+
+                        <!-- Columna información -->
+                        <div class="flex-grow-1 lh-sm">
+                            <strong style="color: #1b5e20; font-size: 0.9rem;">
+                                Loyalty Points Discount
+                            </strong>
+                            <p class="mb-1 mt-1" style="color: #2e7d32; font-size: 0.82rem;">
+                                You have <strong><t t-out="partner_balance"/> points</strong>
+                            </p>
+                            <t t-if="not website_sale_order.paid_with_points">
+                                <p class="mb-0" style="color: #388e3c; font-size: 0.82rem;">
+                                    Costs <strong><t t-out="applicable_pts"/> Loyalty Points</strong>
+                                </p>
+                            </t>
+                            <t t-else="">
+                                <p class="mb-0" style="color: #388e3c; font-size: 0.82rem;">
+                                    ✓ Discount applied
+                                </p>
+                            </t>
+                        </div>
+
+                        <!-- Columna botón de acción -->
+                        <div class="flex-shrink-0">
+                            <form action="/shop/use_loyalty_points" method="post">
+                                <input type="hidden" name="csrf_token"
+                                       t-att-value="request.csrf_token()"/>
+                                <t t-if="website_sale_order.paid_with_points">
+                                    <!-- Eliminar descuento aplicado -->
+                                    <button type="submit"
+                                            class="btn btn-sm fw-semibold"
+                                            style="background-color: #ef9a9a; color: #b71c1c;
+                                                   border: none; min-width: 70px;">
+                                        Remove
+                                    </button>
+                                </t>
+                                <t t-else="">
+                                    <!-- Canjear puntos -->
+                                    <button type="submit"
+                                            class="btn btn-sm fw-semibold"
+                                            style="background-color: #2e7d32; color: #fff;
+                                                   border: none; min-width: 70px;"
+                                            t-att-disabled="partner_balance &lt;= 0 or applicable_pts &lt;= 0">
+                                        Claim
+                                    </button>
+                                </t>
+                            </form>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+
+        </xpath>
+    </template>
+
+</odoo>
